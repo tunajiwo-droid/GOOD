@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Levels</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: #1a1a1a;
+            color: #f0f0f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: #f0f0f0;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .rating-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .rating-item {
+            text-align: center;
+        }
+
+        .rating-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #f0f0f0;
+        }
+
+        .rating-label {
+            font-size: 0.9rem;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .difficulty-section {
+            margin-bottom: 50px;
+        }
+
+        .difficulty-title {
+            font-size: 1.4rem;
+            font-weight: 400;
+            margin-bottom: 25px;
+            color: #f0f0f0;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .levels-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 2px;
+            background: #333;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .level-square {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+            font-weight: 600;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        /* 체스판 패턴 */
+        .level-square:nth-child(odd) {
+            background: #f0f0f0;
+            color: #1a1a1a;
+        }
+
+        .level-square:nth-child(even) {
+            background: #1a1a1a;
+            color: #f0f0f0;
+        }
+
+        /* 8x8 체스판에서 올바른 체커보드 패턴 */
+        .level-square:nth-child(8n-7):nth-child(odd),
+        .level-square:nth-child(8n-5):nth-child(odd),
+        .level-square:nth-child(8n-3):nth-child(odd),
+        .level-square:nth-child(8n-1):nth-child(odd) {
+            background: #f0f0f0;
+            color: #1a1a1a;
+        }
+
+        .level-square:nth-child(8n-6):nth-child(even),
+        .level-square:nth-child(8n-4):nth-child(even),
+        .level-square:nth-child(8n-2):nth-child(even),
+        .level-square:nth-child(8n):nth-child(even) {
+            background: #1a1a1a;
+            color: #f0f0f0;
+        }
+
+        .level-square:hover {
+            transform: scale(1.05);
+            border: 2px solid #999;
+            box-shadow: 0 0 20px rgba(255,255,255,0.1);
+        }
+
+        .level-completed {
+            position: relative;
+        }
+
+        .level-completed::after {
+            content: '♔';
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        .level-current {
+            animation: gentle-pulse 2s infinite;
+            border: 2px solid #666 !important;
+        }
+
+        @keyframes gentle-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .level-locked {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .level-locked:hover {
+            transform: none;
+            border: 2px solid transparent;
+            box-shadow: none;
+        }
+
+        .level-mastered {
+            position: relative;
+        }
+
+        .level-mastered::before {
+            content: '★';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            font-size: 0.8rem;
+            color: gold;
+        }
+
+        .puzzle-info {
+            text-align: center;
+            margin-top: 15px;
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 30px 0;
+            padding: 0 20px;
+        }
+
+        .nav-button {
+            background: transparent;
+            border: 1px solid #666;
+            color: #f0f0f0;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .nav-button:hover {
+            border-color: #f0f0f0;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav-button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .page-indicator {
+            font-size: 0.9rem;
+            color: #999;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .levels-board {
+                gap: 1px;
+                padding: 5px;
+            }
+            
+            .level-square {
+                font-size: 1rem;
+            }
+            
+            .rating-display {
+                gap: 20px;
+            }
+            
+            .rating-value {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>CHESS PUZZLES</h1>
+            <div class="rating-display">
+                <div class="rating-item">
+                    <div class="rating-value">1247</div>
+                    <div class="rating-label">Current Rating</div>
+                </div>
+                <div class="rating-item">
+                    <div class="rating-value">1384</div>
+                    <div class="rating-label">Best Rating</div>
+                </div>
+                <div class="rating-item">
+                    <div class="rating-value">89%</div>
+                    <div class="rating-label">Success Rate</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="difficulty-section">
+            <h2 class="difficulty-title">BEGINNER TACTICS</h2>
+            <div class="levels-board" id="beginnerBoard"></div>
+            <div class="puzzle-info">Basic checkmate patterns and simple tactics</div>
+        </div>
+
+        <div class="difficulty-section">
+            <h2 class="difficulty-title">INTERMEDIATE COMBINATIONS</h2>
+            <div class="levels-board" id="intermediateBoard"></div>
+            <div class="puzzle-info">Complex tactics and positional understanding</div>
+        </div>
+
+        <div class="difficulty-section">
+            <h2 class="difficulty-title">MASTER CHALLENGES</h2>
+            <div class="levels-board" id="masterBoard"></div>
+            <div class="puzzle-info">Advanced endgames and grandmaster puzzles</div>
+        </div>
+
+        <div class="navigation">
+            <button class="nav-button" onclick="previousPage()">← Previous</button>
+            <span class="page-indicator">Page 1 of 5</span>
+            <button class="nav-button" onclick="nextPage()">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        // 레벨 데이터 생성
+        function createChessLevels() {
+            const levels = {
+                beginner: [],
+                intermediate: [],
+                master: []
+            };
+            
+            // 초급 레벨 (1-64)
+            for (let i = 1; i <= 64; i++) {
+                let status = 'locked';
+                let mastered = false;
+                
+                if (i <= 28) {
+                    status = 'completed';
+                    mastered = Math.random() > 0.7; // 30% 확률로 마스터
+                } else if (i === 29) {
+                    status = 'current';
+                } else {
+                    status = 'locked';
+                }
+                
+                levels.beginner.push({ number: i, status, mastered });
+            }
+            
+            // 중급 레벨 (65-128)
+            for (let i = 65; i <= 128; i++) {
+                levels.intermediate.push({ 
+                    number: i, 
+                    status: 'locked', 
+                    mastered: false 
+                });
+            }
+            
+            // 고급 레벨 (129-192)
+            for (let i = 129; i <= 192; i++) {
+                levels.master.push({ 
+                    number: i, 
+                    status: 'locked', 
+                    mastered: false 
+                });
+            }
+            
+            return levels;
+        }
+
+        // 체스판 스타일 레벨 생성
+        function createLevelSquare(level) {
+            const square = document.createElement('div');
+            square.className = `level-square level-${level.status}`;
+            
+            if (level.mastered) {
+                square.classList.add('level-mastered');
+            }
+            
+            square.textContent = level.number;
+            
+            square.addEventListener('click', () => {
+                if (level.status !== 'locked') {
+                    console.log(`Chess puzzle ${level.number} selected`);
+                    // 클릭 효과
+                    square.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        square.style.transform = '';
+                    }, 150);
+                }
+            });
+            
+            return square;
+        }
+
+        // 체스판에 레벨 배치 (8x8)
+        function populateBoard(boardId, levels, startIndex = 0) {
+            const board = document.getElementById(boardId);
+            const endIndex = Math.min(startIndex + 64, levels.length);
+            
+            // 기존 레벨 제거
+            board.innerHTML = '';
+            
+            // 64개 칸 생성 (8x8 체스판)
+            for (let i = 0; i < 64; i++) {
+                const levelIndex = startIndex + i;
+                if (levelIndex < levels.length) {
+                    board.appendChild(createLevelSquare(levels[levelIndex]));
+                } else {
+                    // 빈 칸
+                    const emptySquare = document.createElement('div');
+                    emptySquare.className = 'level-square level-locked';
+                    emptySquare.style.opacity = '0.1';
+                    board.appendChild(emptySquare);
+                }
+            }
+        }
+
+        // 페이지네이션 (각 난이도별로 여러 체스판)
+        let currentPage = 1;
+        const totalPages = 5;
+        
+        function updateNavigation() {
+            const prevBtn = document.querySelector('.navigation .nav-button:first-child');
+            const nextBtn = document.querySelector('.navigation .nav-button:last-child');
+            const indicator = document.querySelector('.page-indicator');
+            
+            prevBtn.disabled = currentPage === 1;
+            nextBtn.disabled = currentPage === totalPages;
+            indicator.textContent = `Page ${currentPage} of ${totalPages}`;
+        }
+        
+        function previousPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                updateNavigation();
+                // 여기에 페이지 변경 로직 추가
+            }
+        }
+        
+        function nextPage() {
+            if (currentPage < totalPages) {
+                currentPage++;
+                updateNavigation();
+                // 여기에 페이지 변경 로직 추가
+            }
+        }
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', () => {
+            const levels = createChessLevels();
+            
+            // 각 난이도별로 첫 번째 체스판 표시
+            populateBoard('beginnerBoard', levels.beginner);
+            populateBoard('intermediateBoard', levels.intermediate);
+            populateBoard('masterBoard', levels.master);
+            
+            updateNavigation();
+        });
+    </script>
+</body>
+</html>
